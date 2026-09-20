@@ -140,6 +140,10 @@ const vector<int>& TreeDecomposition::neighbor_bags(int b) const {
   return tree.Neighbors(b);
 }
 
+void TreeDecomposition::visualizeTree(const std::string& fname) const {
+  visualizeTree(fname, nBags > 0 ? getCentroid() : -1);
+}
+
 void TreeDecomposition::visualizeTree(const std::string& fname, int cen) const {
     std::ofstream myfile;
     myfile.open(fname);
@@ -167,9 +171,6 @@ void TreeDecomposition::visualizeTree(const std::string& fname, int cen) const {
 }
 
 int TreeDecomposition::getCentroid(bool use_new) const {
-  // Shared with TWD::TreeDecomposition via centroid_imbalance.hpp so both agree
-  // on what "the centroid" is. use_new picks the most central bag (smallest
-  // imbalance); otherwise the original "first found" bag.
   const int cen = twd_centroid::centroidBag(
       bags, [&](int b) -> const vector<int>& { return neighbor_bags(b); },
       nVars, use_new);

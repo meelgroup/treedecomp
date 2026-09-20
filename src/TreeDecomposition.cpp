@@ -104,9 +104,6 @@ int TreeDecomposition::centroid(int verb, bool use_new) {
   sortBags();
   assert(!bags.empty());
 
-  // OLD (default): first bag whose subtree introduces >= gnodes/2 vertices.
-  // NEW: the most central bag, i.e. the one whose removal leaves the smallest
-  // largest-component ("imbalance"). Both live in centroid_imbalance.hpp.
   auto neighbors = [&](int v) -> const vector<int>& { return Neighbors(v); };
   vector<int> max_comp;
   cent = twd_centroid::centroidBag(bags, neighbors, gnodes, use_new, &max_comp);

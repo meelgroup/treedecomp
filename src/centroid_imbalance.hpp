@@ -1,35 +1,27 @@
-/******************************************
-Shared "most central bag" (centroid) computation for tree decompositions.
-
-Both TWD::TreeDecomposition and sspp::TreeDecomposition store their bags as a
-sorted vector<vector<int>> and expose a per-bag neighbour list, so the centroid
-logic lives here once and is parameterised on how neighbours are fetched.
-***********************************************/
-
+// Centroid bag selection shared by TWD::TreeDecomposition and sspp::TreeDecomposition.
 #pragma once
 
 #include <vector>
 #include <algorithm>
+#include <cassert>
 
 namespace twd_centroid {
 using std::vector;
 
-// Rooting the decomposition at bag 0, returns the number of graph vertices
-// "introduced" in the subtree of v (each vertex counted once, at the bag
-// closest to the root that contains it). As a side effect, fills maxComp[v]
-// with the largest vertex-component weight left when bag v is removed: the
-// biggest child subtree, or the upward part (nVerts - subtree weight). Bags
-// must be sorted (binary_search is used to test parent membership).
+// Bags must be sorted. Rooted at bag 0, returns the number of vertices
+// introduced in v's subtree and sets maxComp[v] to the largest component
+// left once bag v's vertices are removed.
 template<class NeighborsFn>
 int imbalanceDfs(int v, int parent, const vector<vector<int>>& bags,
                  NeighborsFn&& neighbors, int nVerts, vector<int>& maxComp) {
-  int intros = 0;
+  int own = 0;
   for (int x : bags[v]) {
     const bool inParent = parent != -1 &&
         std::binary_search(bags[parent].begin(), bags[parent].end(), x);
-    if (!inParent) intros++;
+    if (!inParent) own++;
   }
 
+  int intros = own;
   int largestChild = 0;
   for (int ch : neighbors(v)) {
     if (ch == parent) continue;
@@ -39,31 +31,33 @@ int imbalanceDfs(int v, int parent, const vector<vector<int>>& bags,
     largestChild = std::max(largestChild, childWeight);
   }
 
-  maxComp[v] = std::max(largestChild, nVerts - intros);
+  // The part above v also loses the vertices v shares with its parent,
+  // they are in v's bag.
+  const int shared = (int)bags[v].size() - own;
+  maxComp[v] = std::max(largestChild, nVerts - intros - shared);
   return intros;
 }
 
-// Returns the most central bag: the one whose removal leaves the smallest
-// largest-component (imbalance). If maxCompOut is non-null it receives the
-// per-bag imbalance vector (handy for logging). This is the NEW behaviour.
+// The bag leaving the smallest largest component, the smaller bag on ties.
 template<class NeighborsFn>
 int mostCentralBag(const vector<vector<int>>& bags, NeighborsFn&& neighbors,
                    int nVerts, vector<int>* maxCompOut = nullptr) {
   const int n = (int)bags.size();
-  vector<int> maxComp(n, 0);
+  vector<int> maxComp(n, -1);
   imbalanceDfs(0, -1, bags, neighbors, nVerts, maxComp);
 
   int best = 0;
-  for (int v = 1; v < n; v++)
-    if (maxComp[v] < maxComp[best]) best = v;
+  for (int v = 0; v < n; v++) {
+    assert(maxComp[v] >= 0 && "bag tree is not connected");
+    if (maxComp[v] < maxComp[best] ||
+        (maxComp[v] == maxComp[best] && bags[v].size() < bags[best].size()))
+      best = v;
+  }
 
   if (maxCompOut) *maxCompOut = std::move(maxComp);
   return best;
 }
 
-// Post-order DFS for the OLD behaviour: sets `centroid` to the first bag
-// (deepest in post-order) whose subtree introduces >= nVerts/2 vertices, and
-// returns the subtree's introduced count. Bags must be sorted.
 template<class NeighborsFn>
 int firstFoundDfs(int v, int parent, const vector<vector<int>>& bags,
                   NeighborsFn&& neighbors, int nVerts, int& centroid) {
@@ -82,8 +76,8 @@ int firstFoundDfs(int v, int parent, const vector<vector<int>>& bags,
   return intros;
 }
 
-// Returns the first bag whose subtree introduces >= nVerts/2 vertices (OLD
-// behaviour).
+// The first bag, in post-order from bag 0, whose subtree introduces
+// >= nVerts/2 vertices. Bags must be sorted.
 template<class NeighborsFn>
 int firstFoundCentroid(const vector<vector<int>>& bags, NeighborsFn&& neighbors,
                        int nVerts) {
@@ -92,7 +86,6 @@ int firstFoundCentroid(const vector<vector<int>>& bags, NeighborsFn&& neighbors,
   return centroid;
 }
 
-// Dispatches between the new (most central) and old (first found) centroid.
 template<class NeighborsFn>
 int centroidBag(const vector<vector<int>>& bags, NeighborsFn&& neighbors,
                 int nVerts, bool useNew, vector<int>* maxCompOut = nullptr) {

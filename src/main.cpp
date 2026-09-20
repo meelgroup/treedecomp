@@ -58,9 +58,7 @@ struct ParsedCnf {
 // Mirror ganak's compute_td_score_using_adj DOT export: convert the
 // FlowCutter-built TWD::TreeDecomposition to an sspp::TreeDecomposition and
 // call its visualizeTree() so output matches `dec.visualizeTree(...)` in
-// ganak/src/counter.cpp. The highlighted centroid is the one computed by
-// TWD::TreeDecomposition::centroid(), so the picture matches the rest of the
-// pipeline rather than recomputing it independently.
+// ganak/src/counter.cpp, highlighting the centroid the scores are computed from.
 static void write_dot(const string& fname, TWD::TreeDecomposition& td, int nodes,
                       int centroid) {
   const auto& bags = td.Bags();
@@ -324,7 +322,7 @@ int main(int argc, char** argv) {
   TWD::IFlowCutter fc(primal_alt.numNodes(), primal_alt.numEdges(), conf.verb);
   fc.importGraph(primal_alt);
   auto td = fc.constructTD(conf.td_steps, conf.td_iters, conf.td_band_pct,
-      conf.td_dense_pct, conf.td_sep_sel);
+      conf.td_dense_pct, conf.td_sep_sel, conf.do_td_new_centroid);
   const int tw = td.width();
   if (conf.verb >= 1) cout << "c TD width: " << tw << endl;
 

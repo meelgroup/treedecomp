@@ -592,11 +592,11 @@ class TdChooser {
 public:
   TdChooser(const ArrayIDIDFunc& tail, const ArrayIDIDFunc& _head,
       const ArrayIDIDFunc& _inv_preorder, TreeDecomposition& _td, int _verb, double _start_time,
-      int _band_pct, int _dense_pct):
+      int _band_pct, int _dense_pct, bool _new_centroid):
     head(_head), inv_preorder(_inv_preorder), td(_td),
     out_arcs(invert_sorted_id_id_func(tail)), node_count(tail.image_count()),
     comp_state(tail.image_count()), verb(_verb), start_time(_start_time),
-    band(_band_pct/100.0), dense(_dense_pct/100.0) {}
+    band(_band_pct/100.0), dense(_dense_pct/100.0), new_centroid(_new_centroid) {}
 
   // Bag size bound for the next candidate: anything wider can not win
   int bag_bound() const {
@@ -657,7 +657,7 @@ private:
   bool within_band(int width, int min_w) const { return width - min_w <= band*width; }
 
   int largest_split_comp(TreeDecomposition& cand) {
-    const auto& centroid_bag = cand.Bags()[cand.centroid(0)];
+    const auto& centroid_bag = cand.Bags()[cand.centroid(0, new_centroid)];
     std::fill(comp_state.begin(), comp_state.end(), 0);
     for(int v : centroid_bag) comp_state[inv_preorder(v)] = 1;
     int largest = 0;
@@ -694,6 +694,7 @@ private:
   const double start_time;
   const double band;
   const double dense;
+  const bool new_centroid;
 
   int min_width = -1;
   int best_width = -1;
@@ -705,7 +706,7 @@ private:
 }
 
 TreeDecomposition IFlowCutter::constructTD(const int64_t conf_steps, int conf_iters,
-    int band_pct, int dense_pct, int sep_sel)
+    int band_pct, int dense_pct, int sep_sel, bool new_centroid)
 {
   TreeDecomposition td;
   ArrayIDIDFunc preorder, inv_preorder;
@@ -729,7 +730,8 @@ TreeDecomposition IFlowCutter::constructTD(const int64_t conf_steps, int conf_it
 
     const int node_count = tail.image_count();
 
-    TdChooser chooser(tail, head, inv_preorder, td, verb, start_time, band_pct, dense_pct);
+    TdChooser chooser(tail, head, inv_preorder, td, verb, start_time, band_pct, dense_pct,
+        new_centroid);
     auto test_new_order = [&](const ArrayIDIDFunc&order, const char* src){
       if(compute_max_bag_size_of_order(order) < chooser.bag_bound())
         chooser.consider(output_tree_decompostion_of_order(tail, head, order), src);

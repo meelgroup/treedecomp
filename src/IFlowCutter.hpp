@@ -49,9 +49,12 @@ public:
   // sep_sel indexes flow_cutter::Config::SeparatorSelection. Only the default,
   // node_min_expansion, is used in production; the rest exist so the fuzzer can
   // reach them, in particular the edge ones, whose graph gives every arc
-  // capacity in both directions.
+  // capacity in both directions. new_centroid must match what the caller
+  // later passes to TreeDecomposition::centroid(), the split is measured
+  // around that bag.
   TreeDecomposition constructTD(const int64_t steps = 1e5, const int iters = 900,
-      int band_pct = 10, int dense_pct = 30, int sep_sel = 0);
+      int band_pct = 10, int dense_pct = 30, int sep_sel = 0,
+      bool new_centroid = false);
   auto num_nodes() const { return nodes; }
 
 private:
