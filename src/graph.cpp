@@ -26,7 +26,7 @@ THE SOFTWARE.
 #include "graph.hpp"
 #include "utils.hpp"
 #include "treedecomp_defs.hpp"
-#include "centroid_imbalance.hpp"
+#include "centroid.hpp"
 
 namespace sspp {
 
@@ -170,10 +170,10 @@ void TreeDecomposition::visualizeTree(const std::string& fname, int cen) const {
     myfile.close();
 }
 
-int TreeDecomposition::getCentroid(bool use_new) const {
-  const int cen = twd_centroid::centroidBag(
+int TreeDecomposition::getCentroid() const {
+  const int cen = twd_centroid::firstFoundCentroid(
       bags, [&](int b) -> const vector<int>& { return neighbor_bags(b); },
-      nVars, use_new);
+      nVars);
   assert(cen >= 0 && cen < nBags);
   return cen;
 }
@@ -205,8 +205,8 @@ void TreeDecomposition::OdDes(int bag, int parent, int depth, vector<int>& ret, 
 //    and propagates outward, ensuring: Vertices in parent bags are processed
 //    before their children. Newly discovered vertices get a higher (later)
 //    order.
-vector<int> TreeDecomposition::getOrd(int& centroid, bool use_new) const {
-  centroid = getCentroid(use_new);
+vector<int> TreeDecomposition::getOrd(int& centroid) const {
+  centroid = getCentroid();
   SLOW_DEBUG_DO(assert(bagsConnected(centroid)));
   assert(centroid >= 0 && centroid < nBags);
   vector<int> ret(nVars, -1);

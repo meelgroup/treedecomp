@@ -82,7 +82,7 @@ public:
   // centroid bag's vertices are removed, -1 if not computed
   void setSplitFrac(double f) { split_frac = f; }
   double splitFrac() const { return split_frac; }
-  int centroid(int verb = 0, bool use_new = false);
+  int centroid(int verb = 0);
   vector<int> distanceFromCentroid();
   double start_time;
 

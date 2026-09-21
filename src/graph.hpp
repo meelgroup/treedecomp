@@ -82,11 +82,11 @@ public:
   void setBag(int v, const vector<int>& bag);
   int Width() const;
   bool InBag(int b, int v) const;
-  int getCentroid(bool use_new = false) const;
+  int getCentroid() const;
   void visualizeTree(const std::string& fname) const;
   // cen: the bag to highlight, -1 for none
   void visualizeTree(const std::string& fname, int cen) const;
-  vector<int> getOrd(int& centroid, bool use_new = false) const;
+  vector<int> getOrd(int& centroid) const;
 private:
   int nBags; // number of bags in the tree decomposition
   int nVars; // number of vertices in the original graph

@@ -40,7 +40,6 @@ struct Config {
   int td_varlim = 150000;
   int do_td_contract = 1;
   int do_td_use_opt_indep = 1;
-  int do_td_new_centroid = 0;
 
   int verb = 1;
   string input;
@@ -177,7 +176,6 @@ int main(int argc, char** argv) {
   add_int("--tdvarlim", conf.td_varlim, "Skip TD if nvars exceeds this");
   add_int("--tdcontract", conf.do_td_contract, "Contract non-projection vars (clique-elim) before running TD");
   add_int("--tdoptindep", conf.do_td_use_opt_indep, "Use 'c p optshow' (1) or 'c p show' (0) as projection set");
-  add_int("--tdnewcentroid", conf.do_td_new_centroid, "Centroid: new most-central/smallest-imbalance (1) or old first-found (0, default)");
   add_int("-v", conf.verb, "Verbosity");
   program.add_argument("--tdgraphout")
       .action([&](const auto& a){ conf.graph_file = a; })
@@ -322,11 +320,11 @@ int main(int argc, char** argv) {
   TWD::IFlowCutter fc(primal_alt.numNodes(), primal_alt.numEdges(), conf.verb);
   fc.importGraph(primal_alt);
   auto td = fc.constructTD(conf.td_steps, conf.td_iters, conf.td_band_pct,
-      conf.td_dense_pct, conf.td_sep_sel, conf.do_td_new_centroid);
+      conf.td_dense_pct, conf.td_sep_sel);
   const int tw = td.width();
   if (conf.verb >= 1) cout << "c TD width: " << tw << endl;
 
-  const int centroid = td.centroid(conf.verb, conf.do_td_new_centroid);
+  const int centroid = td.centroid(conf.verb);
   if (conf.verb >= 1) cout << "c centroid bag: " << centroid << endl;
 
   if (!conf.dot_file.empty()) {

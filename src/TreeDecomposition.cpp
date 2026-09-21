@@ -26,7 +26,7 @@ THE SOFTWARE.
 #include <iostream>
 #include "treedecomp_defs.hpp"
 #include "time_mem.hpp"
-#include "centroid_imbalance.hpp"
+#include "centroid.hpp"
 using namespace TWD;
 using std::cout;
 using std::endl;
@@ -100,20 +100,17 @@ const vector<vector<int>>& Graph::get_adj_list() const {
   return adj_list;
 }
 
-int TreeDecomposition::centroid(int verb, bool use_new) {
+int TreeDecomposition::centroid(int verb) {
   sortBags();
   assert(!bags.empty());
 
   auto neighbors = [&](int v) -> const vector<int>& { return Neighbors(v); };
-  vector<int> max_comp;
-  cent = twd_centroid::centroidBag(bags, neighbors, gnodes, use_new, &max_comp);
+  cent = twd_centroid::firstFoundCentroid(bags, neighbors, gnodes);
   assert(cent != -1);
 
   if (verb >= 1) {
     cout << "c o [td] centroid bag id: " << cent
-         << " bag size: " << bags[cent].size();
-    if (use_new) cout << " imbalance: " << max_comp[cent];
-    cout << endl;
+         << " bag size: " << bags[cent].size() << endl;
   }
   return cent;
 }

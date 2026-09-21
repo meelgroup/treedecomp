@@ -125,7 +125,7 @@ CHOICE_OPTS = [
     ("v",              ["0", "1"],                          [1, 1]),
 ]
 
-BINARY_OPTS = ["tdcontract", "tdoptindep", "tdnewcentroid"]
+BINARY_OPTS = ["tdcontract", "tdoptindep"]
 
 
 def gen_treedecomp_opts():
