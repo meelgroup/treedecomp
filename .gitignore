@@ -6,3 +6,4 @@ build/
 fuzz/out/
 /examples
 /fuzz/__pycache__
+build-wasm/
