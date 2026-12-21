@@ -65,6 +65,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS 1)
 
 # static compilation
 option(BUILD_SHARED_LIBS "Build the shared library" ON)
+option(X86_EXTENSIONS "Use POPCNT and SSE4.2 on x86 (not in the x86-64 baseline)" ON)
 # STATIC_BINARY controls whether the treedecomp executable is linked fully statically.
 # Defaults to ON when BUILD_SHARED_LIBS=OFF, but can be set to OFF independently
 # (e.g. when building the Python wheel: BUILD_SHARED_LIBS=OFF embeds static .a
@@ -123,8 +124,10 @@ else()
 endif()
 
 if(NOT WIN32)
-    add_cxx_flag_if_supported("-mpopcnt")
-    add_cxx_flag_if_supported("-msse4.2")
+    if(X86_EXTENSIONS)
+        add_cxx_flag_if_supported("-mpopcnt")
+        add_cxx_flag_if_supported("-msse4.2")
+    endif()
     if(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
         add_cxx_flag_if_supported("-Wall")
         add_cxx_flag_if_supported("-Wextra")
