@@ -4,6 +4,8 @@ This is a library that's useful for doing tree decompositions. I have been
 using these tools for my tool [Ganak](https://github.com/meelgroup/ganak/), but
 I want to use it in more projects. Now it's a library.
 
+Try it in your browser: <https://meelgroup.github.io/treedecomp/>
+
 ## Authors
 
 * Ben Strasser -- original FlowCutter library

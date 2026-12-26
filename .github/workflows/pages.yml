@@ -1,0 +1,45 @@
+name: pages
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: mymindstorm/setup-emsdk@v16
+      with:
+        version: 5.0.2
+    - name: Build wasm
+      run: EMINSTALL="$RUNNER_TEMP/eminstall" ./scripts/build_emscripten.sh
+    - name: Assemble site
+      run: |
+        mkdir _site
+        cp html/index.html html/treedecomp.js html/treedecomp.wasm _site/
+    - uses: actions/upload-pages-artifact@v5
+      with:
+        path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - id: deployment
+      uses: actions/deploy-pages@v5
